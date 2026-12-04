@@ -58,6 +58,7 @@ public class StatusApiServiceImpl extends SpringLockssBaseApiController
   public ApiStatus getApiStatus() {
     ApiStatus apistat = super.getDefaultApiStatus();
     apistat.setReady(apistat.isReady() && repo.isReady());
+    apistat.setReason(ServiceImplUtil.getNotReadyReason(repo));
     return apistat;
   }
 }

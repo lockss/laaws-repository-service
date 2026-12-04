@@ -253,11 +253,20 @@ public class TestRestLockssRepositoryErrorHandling extends SpringLockssTestCase4
   public void testIsReady() throws Exception {
     // Mock the internal repository to be "not ready"
     when(internalRepo.isReady()).thenReturn(false);
+    doReturn(null).when(internalRepo).getNotReadyReason();
 
     //// Assert a 503 Service Unavailable response
     assertLockssRestHttpException(
         (Executable) () -> clientRepo.getNamespaces(), // FIXME: Implement isReady()?
         "LOCKSS repository is not ready", HttpStatus.SERVICE_UNAVAILABLE,
+        LockssRestHttpException.ServerErrorType.APPLICATION_ERROR);
+
+    // Assert the response carries the repository's explanation, if it has one
+    doReturn("Reindexing artifacts").when(internalRepo).getNotReadyReason();
+
+    assertLockssRestHttpException(
+        (Executable) () -> clientRepo.getStorageInfo(),
+        "^Reindexing artifacts$", HttpStatus.SERVICE_UNAVAILABLE,
         LockssRestHttpException.ServerErrorType.APPLICATION_ERROR);
   }
 

@@ -33,6 +33,7 @@ package org.lockss.laaws.rs.impl;
 
 import org.json.JSONObject;
 import org.lockss.log.L4JLogger;
+import org.lockss.rs.BaseLockssRepository;
 import org.lockss.spring.error.LockssRestServiceException;
 import org.lockss.util.rest.exception.LockssRestHttpException;
 import org.lockss.util.rest.repo.LockssRepository;
@@ -77,6 +78,19 @@ public class ServiceImplUtil {
   }
 
   /**
+   * Provides the repository's explanation of why it isn't ready.
+   *
+   * @param repo
+   *          A LockssRepository with the repository.
+   * @return a String with the reason, or null if the repository is ready or
+   *         the reason isn't known.
+   */
+  static String getNotReadyReason(LockssRepository repo) {
+    return (repo instanceof BaseLockssRepository)
+        ? ((BaseLockssRepository) repo).getNotReadyReason() : null;
+  }
+
+  /**
    * Verifies that the repository is ready.
    * 
    * @param repo
@@ -87,7 +101,9 @@ public class ServiceImplUtil {
   static void checkRepositoryReady(LockssRepository repo,
       String parsedRequest) {
     if (!repo.isReady()) {
-      String errorMessage = "LOCKSS repository is not ready";
+      String reason = getNotReadyReason(repo);
+      String errorMessage =
+          (reason != null) ? reason : "LOCKSS repository is not ready";
 
       throw new LockssRestServiceException(
           LockssRestHttpException.ServerErrorType.APPLICATION_ERROR,

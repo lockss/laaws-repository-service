@@ -62,6 +62,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.mockito.Mockito.*;
+
 @RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ContextConfiguration(classes = { DefaultTestRepositoryApplicationConfiguration.class })
@@ -198,13 +200,18 @@ public class TestStatusApiServiceImpl extends SpringLockssTestCase4 {
     AbstractArtifactIndex index =
         (AbstractArtifactIndex) ((BaseLockssRepository)repo).getArtifactIndex();
     index.setState(AbstractArtifactIndex.ArtifactIndexState.STOPPED);
+    // ... and that the repository's explanation is included
+    doReturn("Reindexing artifacts")
+        .when((BaseLockssRepository)repo).getNotReadyReason();
     ResponseEntity<String> resp2 = new TestRestTemplate().exchange(
 	getTestUrlTemplate("/status"), HttpMethod.GET, null, String.class);
     assertEquals(HttpStatus.OK, resp2.getStatusCode());
 
     expected.setReady(false);
+    expected.setReason("Reindexing artifacts");
     JSONAssert.assertEquals(expected.toJson(), resp2.getBody(), false);
     index.setState(AbstractArtifactIndex.ArtifactIndexState.RUNNING);
+    reset(repo);
 
     log.debug2("Done");
   }
