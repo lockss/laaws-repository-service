@@ -46,6 +46,7 @@ import org.lockss.laaws.rs.model.CdxRecords;
 import org.lockss.log.L4JLogger;
 import org.lockss.rs.VolatileLockssRepository;
 import org.lockss.spring.test.SpringLockssTestCase4;
+import org.lockss.util.rest.RestUtil;
 import org.lockss.util.rest.repo.LockssRepository;
 import org.lockss.util.rest.repo.model.Artifact;
 import org.lockss.util.rest.repo.model.ArtifactData;
@@ -58,7 +59,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.test.web.client.response.MockRestResponseCreators;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
@@ -145,7 +146,8 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
             .setProxy(new HttpHost("localhost", 3128))
             .build());
 
-    RestTemplate restTemplate = new RestTemplate(clientHttpRequestFactory);
+    RestClient restClient =
+        RestClient.builder().requestFactory(clientHttpRequestFactory).build();
     URI url = builder.build().toUri();
 
     HttpHeaders hdrs = new HttpHeaders();
@@ -156,7 +158,8 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
         .build();
 
     ResponseEntity<String> response =
-        restTemplate.exchange(request, String.class);
+        RestUtil.exchange(restClient, request.getUrl(), request.getMethod(),
+            request, String.class);
 
     if (response.getStatusCode().isError()) {
       log.error("response.status = {}", response.getStatusCode());
@@ -585,8 +588,10 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     artifacts.add(makeArtifact("coll2", "auid1", "www.url2.example.com", null, MediaType.TEXT_HTML, 112345));
     artifacts.add(makeArtifact("coll2", "auid1", "www.url1.example.com", null, MediaType.TEXT_HTML, 12345));
 
-    RestTemplate restTemplate = new RestTemplate();
-    MockRestServiceServer mockServer = MockRestServiceServer.createServer(restTemplate);
+    RestClient.Builder restClientBuilder = RestClient.builder();
+    MockRestServiceServer mockServer =
+        MockRestServiceServer.bindTo(restClientBuilder).build();
+    RestClient restClient = restClientBuilder.build();
 
     // Setup mock for the first four REST calls
     for (int i = 0; i < 4; i++) {
@@ -606,7 +611,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     CdxRecords records = new CdxRecords();
 
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false, null, null, null, records);
+        .getCdxRecords0(restClient, collId, url, repository, false, null, null, null, records);
 
     // Validate count.
     assertEquals(4, records.getCdxRecordCount());
@@ -654,7 +659,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     url = "www.url2.example.com";
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, null, records);
 
     // Validate count.
@@ -698,7 +703,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     url = "www.url3.example.com";
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, null, records);
 
     // Validate count.
@@ -735,7 +740,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     url = "www.";
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, true,
+        .getCdxRecords0(restClient, collId, url, repository, true,
 	null, null, null, records);
 
     // Validate count.
@@ -779,7 +784,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
 
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000000", records);
 
     // Validate count.
@@ -811,7 +816,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right before the first chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000150", records);
 
     // Validate count.
@@ -824,7 +829,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right after the first chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000154", records);
 
     // Validate count.
@@ -837,7 +842,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right before the second chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000201", records);
 
     // Validate count.
@@ -852,7 +857,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right after the second chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000205", records);
 
     // Validate count.
@@ -867,7 +872,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right before the third chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000212", records);
 
     // Validate count.
@@ -882,7 +887,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // collection from right after the third chronological record.
     records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, collId, url, repository, false,
+        .getCdxRecords0(restClient, collId, url, repository, false,
 	null, null, "19700101000216", records);
 
     // Validate count.
@@ -996,9 +1001,10 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     makeArtifact("coll1", "auid1", httpUrl, null, MediaType.TEXT_HTML, 40000);
 
     // Mock normalizeUrl to return both URL variants.
-    RestTemplate restTemplate = new RestTemplate();
+    RestClient.Builder restClientBuilder = RestClient.builder();
     MockRestServiceServer mockServer =
-        MockRestServiceServer.createServer(restTemplate);
+        MockRestServiceServer.bindTo(restClientBuilder).build();
+    RestClient restClient = restClientBuilder.build();
 
     String encodedHttpUrl = URLEncoder.encode(httpUrl, StandardCharsets.UTF_8);
     mockServer
@@ -1009,7 +1015,7 @@ public class TestWaybackApiServiceImpl extends SpringLockssTestCase4 {
     // Call getCdxRecords0 with closest=null (the calendar/timemap case).
     CdxRecords records = new CdxRecords();
     new MyWaybackApiServiceImpl(null)
-        .getCdxRecords0(restTemplate, "coll1", httpUrl, repository, false, null, null, null, records);
+        .getCdxRecords0(restClient, "coll1", httpUrl, repository, false, null, null, null, records);
 
     // All 5 artifacts should be present.
     assertEquals(5, records.getCdxRecordCount());

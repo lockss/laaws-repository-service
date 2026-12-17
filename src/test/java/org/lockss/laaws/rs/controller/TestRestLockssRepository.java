@@ -85,7 +85,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.tomcat.TomcatWebServer;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
@@ -522,12 +522,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       URI endpointUri =
           RestUtil.getRestUri("http://localhost:" + port + "/namespaces", null, null);
 
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -585,12 +585,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       URI endpointUri = RestUtil.getRestUri(endpoint, null, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<Resource> response = restTemplate
-          .exchange(endpointUri, HttpMethod.POST, requestEntity, Resource.class);
+      // restClient already assigned above
+      ResponseEntity<Resource> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.POST, requestEntity, Resource.class);
 
       return response;
     };
@@ -616,7 +616,7 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/artifacts", null, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
       HttpHeaders requestHeaders = new HttpHeaders();
 
       requestHeaders.setBasicAuth(credentials.getUser(), credentials.getPassword());
@@ -625,9 +625,9 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -661,12 +661,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/artifacts", null, null);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<MultipartMessage> response = restTemplate
-          .exchange(endpointUri, HttpMethod.POST, requestEntity, MultipartMessage.class);
+      // restClient already assigned above
+      ResponseEntity<MultipartMessage> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.POST, requestEntity, MultipartMessage.class);
 
       return response;
     };
@@ -691,14 +691,14 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           ListUtil.list(MediaType.MULTIPART_FORM_DATA, MediaType.APPLICATION_JSON));
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpEntity requestEntity = new HttpEntity<>(requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<MultipartMessage> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, MultipartMessage.class);
+      // restClient already assigned above
+      ResponseEntity<MultipartMessage> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, MultipartMessage.class);
 
       return response;
     };
@@ -723,15 +723,15 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       requestHeaders.setContentType(MediaType.valueOf("multipart/form-data"));
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       MultiValueMap<String, Object> EMPTY_MULTIPART_MAP = new LinkedMultiValueMap<>();
       HttpEntity requestEntity = new HttpEntity<>(EMPTY_MULTIPART_MAP, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.PUT, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.PUT, requestEntity, String.class);
 
       return response;
     };
@@ -753,14 +753,14 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       requestHeaders.setContentType(MediaType.APPLICATION_JSON);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<Void> response = restTemplate
-          .exchange(endpointUri, HttpMethod.DELETE, requestEntity, Void.class);
+      // restClient already assigned above
+      ResponseEntity<Void> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.DELETE, requestEntity, Void.class);
 
       return response;
     };
@@ -784,14 +784,14 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       requestHeaders.setAccept(ListUtil.list(MediaType.ALL, MediaType.APPLICATION_JSON));
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpEntity requestEntity = new HttpEntity<>(requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<Resource> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, Resource.class);
+      // restClient already assigned above
+      ResponseEntity<Resource> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, Resource.class);
 
       return response;
     };
@@ -816,14 +816,14 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       requestHeaders.setAccept(ListUtil.list(APPLICATION_HTTP_RESPONSE, MediaType.APPLICATION_JSON));
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpEntity requestEntity = new HttpEntity<>(requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<Void> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, Void.class);
+      // restClient already assigned above
+      ResponseEntity<Void> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, Void.class);
 
       return response;
     };
@@ -850,12 +850,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       URI endpointUri = RestUtil.getRestUri("http://localhost:" + port + "/aus", null, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -887,12 +887,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/aus/{auid}/bulk", uriParams, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.POST, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.POST, requestEntity, String.class);
 
       return response;
     };
@@ -925,12 +925,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -953,7 +953,7 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/artifacts", null, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpHeaders requestHeaders = new HttpHeaders();
       requestHeaders.setBasicAuth(credentials.getUser(), credentials.getPassword());
@@ -962,9 +962,9 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -990,7 +990,7 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/wayback/cdx/owb/{namespace}", uriParams, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpHeaders requestHeaders = new HttpHeaders();
       requestHeaders.setBasicAuth(credentials.getUser(), credentials.getPassword());
@@ -999,9 +999,9 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -1078,7 +1078,7 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           uriParams, queryParams);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpHeaders requestHeaders = new HttpHeaders();
       requestHeaders.setBasicAuth(credentials.getUser(), credentials.getPassword());
@@ -1087,9 +1087,9 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -1108,7 +1108,7 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/wayback/warcs/{fileName}", uriParams, null);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       HttpHeaders requestHeaders = new HttpHeaders();
       requestHeaders.setBasicAuth(credentials.getUser(), credentials.getPassword());
@@ -1117,9 +1117,9 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
       HttpEntity requestEntity = new HttpEntity<>(null, requestHeaders);
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<Resource> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, Resource.class);
+      // restClient already assigned above
+      ResponseEntity<Resource> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, Resource.class);
 
       return response;
     };
@@ -1142,12 +1142,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/checksumalgorithms", null, null);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -1170,12 +1170,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/repoinfo", null, null);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };
@@ -1198,12 +1198,12 @@ public class TestRestLockssRepository extends SpringLockssTestCase4 {
           RestUtil.getRestUri("http://localhost:" + port + "/repoinfo/storage", null, null);
 
       // Initialize the request to the REST service.
-      RestTemplate restTemplate = RestUtil.buildRestTemplate(0, 0);
+      RestClient restClient = RestUtil.getRestClient();
 
       // Make the request and get the response.
-      // restTemplate already assigned above
-      ResponseEntity<String> response = restTemplate
-          .exchange(endpointUri, HttpMethod.GET, requestEntity, String.class);
+      // restClient already assigned above
+      ResponseEntity<String> response = RestUtil
+          .exchangeForResponse(restClient, endpointUri, HttpMethod.GET, requestEntity, String.class);
 
       return response;
     };

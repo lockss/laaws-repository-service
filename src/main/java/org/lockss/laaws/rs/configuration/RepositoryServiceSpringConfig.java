@@ -54,7 +54,7 @@ import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.io.File;
 
@@ -105,8 +105,8 @@ public class RepositoryServiceSpringConfig {
   private boolean disableUploadTimeout = DEFAULT_MULTIPART_DISABLE_UPLOAD_TIMEOUT;
 
   @Bean
-  public RestTemplate restTemplate() {
-    return RestUtil.getRestTemplate();
+  public RestClient restClient() {
+    return RestUtil.getRestClient();
   }
 
   @Bean

@@ -64,7 +64,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import javax.xml.stream.XMLOutputFactory;
 import javax.xml.stream.XMLStreamException;
@@ -85,7 +85,7 @@ public class WaybackApiServiceImpl extends BaseSpringApiServiceImpl implements W
   BaseLockssRepository repo;
 
   @Autowired
-  protected RestTemplate restTemplate;
+  protected RestClient restClient;
 
   private final HttpServletRequest request;
   private String serviceUser;
@@ -605,18 +605,18 @@ public class WaybackApiServiceImpl extends BaseSpringApiServiceImpl implements W
 
 
     long poi = TimeBase.nowMs();
-    getCdxRecords0(restTemplate, namespace, url, repo, isPrefix, count, startPage, closest, records);
+    getCdxRecords0(restClient, namespace, url, repo, isPrefix, count, startPage, closest, records);
     log.trace("getCdxRecords({}) took {}ms", url, TimeBase.msSince(poi));
   }
 
-  void getCdxRecords0(RestTemplate restTemplate, String namespace, String url, LockssRepository repo,
+  void getCdxRecords0(RestClient restClient, String namespace, String url, LockssRepository repo,
                       boolean isPrefix, Integer count, Integer startPage, String closest,
                       CdxRecords records) throws IOException {
 
     // Call "normalizeUrl" endpoint in the Configuration Service for a plugin normalized URL
     List<String> normalizedUrls =
         new RestConfigClient(getServiceEndpoint(ServiceDescr.SVC_CONFIG))
-            .setRestTemplate(restTemplate)
+            .setRestClient(restClient)
             .addRequestHeaders(getAuthHeaders())
             .normalizeUrl(url);
 

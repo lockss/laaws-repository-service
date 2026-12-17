@@ -58,6 +58,7 @@ import org.springframework.mock.http.MockHttpOutputMessage;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import org.springframework.test.web.client.RequestMatcher;
 import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -97,11 +98,13 @@ public class TestRestLockssRepositoryClient extends SpringLockssTestCase4 {
       String password = null;
 
       // Must create the RestLockssRepository before the
-      // MockRestServiceServer, as the latter replaces the RequestFactory
-      // in the RestTemplate with its own mock RequestFactory
+      // MockRestServiceServer, which is bound to a copy of the
+      // repository's RestClient that is then installed in the repository
       repoClient = new RestLockssRepository(new URL(BASEURL), userName, password);
 
-      mockServer = MockRestServiceServer.createServer(repoClient.getRestTemplate());
+      RestClient.Builder builder = repoClient.getRestClient().mutate();
+      mockServer = MockRestServiceServer.bindTo(builder).build();
+      repoClient.setRestClient(builder.build());
     }
 
     /** Server error getting an Artifact iterator now throws when

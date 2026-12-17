@@ -42,7 +42,6 @@ import org.lockss.rs.BaseLockssRepository;
 import org.lockss.rs.io.index.AbstractArtifactIndex;
 import org.lockss.spring.test.SpringLockssTestCase4;
 import org.lockss.util.rest.RestUtil;
-import org.springframework.web.client.RestTemplate;
 import org.lockss.test.MockLockssDaemon;
 import org.lockss.util.rest.repo.LockssRepository;
 import org.lockss.util.rest.status.ApiStatus;
@@ -177,8 +176,9 @@ public class TestStatusApiServiceImpl extends SpringLockssTestCase4 {
   private void getStatusTest() throws JsonProcessingException {
     log.debug2("Invoked");
 
-    ResponseEntity<String> successResponse = RestUtil.buildRestTemplate(0, 0).exchange(
-	getTestUrlTemplate("/status"), HttpMethod.GET, null, String.class);
+    ResponseEntity<String> successResponse = RestUtil.exchangeForResponse(
+	RestUtil.getRestClient(), getTestUrlTemplate("/status"), HttpMethod.GET,
+	null, String.class);
 
     HttpStatusCode statusCode = successResponse.getStatusCode();
     HttpStatus status = HttpStatus.valueOf(statusCode.value());
@@ -199,8 +199,9 @@ public class TestStatusApiServiceImpl extends SpringLockssTestCase4 {
     AbstractArtifactIndex index =
         (AbstractArtifactIndex) ((BaseLockssRepository)repo).getArtifactIndex();
     index.setState(AbstractArtifactIndex.ArtifactIndexState.STOPPED);
-    ResponseEntity<String> resp2 = RestUtil.buildRestTemplate(0, 0).exchange(
-	getTestUrlTemplate("/status"), HttpMethod.GET, null, String.class);
+    ResponseEntity<String> resp2 = RestUtil.exchangeForResponse(
+	RestUtil.getRestClient(), getTestUrlTemplate("/status"), HttpMethod.GET,
+	null, String.class);
     assertEquals(HttpStatus.OK, resp2.getStatusCode());
 
     expected.setReady(false);

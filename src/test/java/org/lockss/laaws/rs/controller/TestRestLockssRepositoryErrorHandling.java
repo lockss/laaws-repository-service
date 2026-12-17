@@ -241,8 +241,7 @@ public class TestRestLockssRepositoryErrorHandling extends SpringLockssTestCase4
               ArtifactDataUtil.transformHeaderArrayToHttpHeaders(response.getAllHeaders()),
               IOUtils.toByteArray(responseBody),
               Charset.defaultCharset()
-          ),
-          clientRepo.getRestTemplate().getMessageConverters());
+          ));
     }
 
     // Return HttpResponse for further processing
